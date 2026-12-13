@@ -42,6 +42,11 @@
   </section>
 
   <div id="dash" class="hidden">
+    <section class="card pad hidden" id="restored" style="border:2px solid var(--berry)">
+      <h2 style="color:var(--berry)">Continued a previous game</h2>
+      <p class="note" id="restoredTxt"></p>
+    </section>
+
     <section class="card festive pad">
       <div class="row" style="justify-content:space-between">
         <div><span class="label">Game status</span><div class="phase" id="phase">lobby</div></div>
@@ -83,7 +88,7 @@
       <div class="row"><input class="input" id="resetTxt" style="max-width:200px" placeholder="RESET"><button class="btn btn-ghost" id="resetBtn">Reset game</button></div>
     </section>
   </div>
-  <div class="credit">Designed by Dr. Smruti Dilip Dabhole</div>
+  <div class="credit">Designed by Dr. Smruti Dilip Dabhole and Mayankraj Gupta (4BCA)</div>
 </div>
 <script src="/snow.js"></script>
 <script>
@@ -106,6 +111,8 @@
     $('startBtn').disabled = d.phase !== 'lobby';
     $('endBtn').disabled = d.phase !== 'live';
     $('joinUrl').textContent = d.joinUrl;
+    $('restored').classList.toggle('hidden', !d.restored);
+    if (d.restored) $('restoredTxt').innerHTML = `The server restarted and brought back the game that was running (${d.restored.players} player${d.restored.players === 1 ? '' : 's'}, status: ${d.restored.phase}). Their scores and photos continue. <b>If this was only a test, scroll down, type RESET and press Reset game for a fresh start.</b>`;
     $('sJoined').textContent = d.players.length;
     $('sPlaying').textContent = d.players.filter((p) => p.done > 0 && !p.finished).length;
     $('sFinished').textContent = d.players.filter((p) => p.finished).length;

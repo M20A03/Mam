@@ -133,12 +133,17 @@ function endGame() {
 }
 
 // ---------- Persistence (survives a server restart) ----------
+// A restart during the event restores everyone. A save older than 3 hours, or made with a different
+// set of photos, is ignored so a new day / new demo always starts fresh.
+const RESTORE_WINDOW_MS = 3 * 60 * 60 * 1000;
+let restoredInfo = null;
+const photoSetKey = () => faculty.map((f) => f.file).sort().join('|');
 function saveState() {
   if (!dirty) return;
   dirty = false;
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
-    fs.writeFileSync(STATE_FILE + '.tmp', JSON.stringify({ game, players: [...players.values()], feed }));
+    fs.writeFileSync(STATE_FILE + '.tmp', JSON.stringify({ savedAt: Date.now(), photoSet: photoSetKey(), game, players: [...players.values()], feed }));
     fs.renameSync(STATE_FILE + '.tmp', STATE_FILE);
   } catch (e) { console.error('save failed', e.message); }
 }
@@ -146,8 +151,12 @@ function saveState() {
 function loadState() {
   try {
     const s = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+    const ageMs = Date.now() - (s.savedAt || 0);
+    if (ageMs > RESTORE_WINDOW_MS) { console.log('Previous game is older than 3 hours: starting fresh'); return; }
+    if (s.photoSet !== photoSetKey()) { console.log('Photos have changed since the previous game: starting fresh'); return; }
     game = s.game; feed = s.feed || [];
     players = new Map(s.players.filter((p) => p.order.every(fileToFaculty)).map((p) => [p.id, p]));
+    if (players.size || game.phase !== 'lobby') restoredInfo = { players: players.size, phase: game.phase, at: Date.now() };
     console.log(`Restored ${players.size} players (phase: ${game.phase})`);
   } catch { /* fresh start */ }
 }
@@ -298,7 +307,7 @@ app.get('/api/screen', async (req, res) => {
   for (const p of players.values()) closeRoundIfExpired(p, now);
   const joinUrl = baseUrl(req) + '/';
   if (!qrCache.has(joinUrl)) {
-    qrCache.set(joinUrl, await QRCode.toDataURL(joinUrl, { margin: 1, width: 520, color: { dark: '#0d2b20', light: '#fffaf0' } }));
+    qrCache.set(joinUrl, await QRCode.toDataURL(joinUrl, { margin: 1, width: 520, color: { dark: '#0d2b20', light: '#fffaf0' } }).catch(() => ''));
   }
   const ranked = rankedPlayers();
   const all = [...players.values()];
@@ -347,7 +356,7 @@ app.post('/api/host/login', (req, res) => {
 app.get('/api/host/state', hostAuth, (req, res) => {
   const ranked = rankedPlayers();
   res.json({
-    phase: game.phase, startedAt: game.startedAt, endedAt: game.endedAt, joinUrl: baseUrl(req) + '/',
+    phase: game.phase, startedAt: game.startedAt, endedAt: game.endedAt, joinUrl: baseUrl(req) + '/', restored: restoredInfo,
     photos: faculty.length, photosPerPlayer: Math.min(CONFIG.photosPerPlayer, faculty.length),
     players: ranked.map((p, i) => ({
       id: p.id, rank: i + 1, name: p.name, school: p.school, total: p.total, correct: p.correctCount,
@@ -370,7 +379,7 @@ app.post('/api/host/end', hostAuth, (_req, res) => {
 app.post('/api/host/reset', hostAuth, (req, res) => {
   if (req.body.confirm !== 'RESET') return res.status(400).json({ error: 'Type RESET to confirm.' });
   game = { phase: 'lobby', startedAt: null, endedAt: null };
-  players = new Map(); feed = []; dirty = true;
+  players = new Map(); feed = []; dirty = true; restoredInfo = null;
   res.json({ ok: true });
 });
 
@@ -387,6 +396,11 @@ app.get('/api/host/results.csv', hostAuth, (_req, res) => {
 });
 
 app.get('/healthz', (_req, res) => res.send('ok'));
+
+// Any unexpected error in a request: log it and answer, never stop the server.
+app.use((err, _req, res, _next) => { console.error('Request error:', err && err.message); res.status(500).json({ error: 'Please try again.' }); });
+process.on('unhandledRejection', (e) => console.error('Unhandled:', e && e.message));
+process.on('uncaughtException', (e) => console.error('Uncaught:', e && e.message));
 
 // ---------- Boot ----------
 if (!process.env.VERCEL) {

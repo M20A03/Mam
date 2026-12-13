@@ -1,7 +1,7 @@
 # Christmas Faculty Grid Challenge
 
 A faculty photo guessing game for CHRIST (Deemed to be University), Bangalore Yeshwanthpur Campus.
-Designed by Dr. Smruti Dilip Dabhole.
+Designed by Dr. Smruti Dilip Dabhole and Mayankraj Gupta (4BCA)
 
 ## Note for whoever deploys this
 
@@ -85,6 +85,9 @@ Open http://localhost:3000/screen. Phones on the **same Wi-Fi** can join at `htt
 
 ## Running a session
 
+0. Open `/host` first. If a red **"Continued a previous game"** box appears, it is an earlier test game:
+   type RESET and press **Reset game**. (A restart during the event keeps everyone's scores; saved games older than
+   3 hours, or made with different photos, are discarded automatically.)
 1. Open `/screen` on the projector. Faculty scan the QR code and join.
 2. On `/host`, press **Start game**. Everyone's photos begin.
 3. After about 15 minutes, press **End game & show results**. The podium and gallery appear on the big screen.
@@ -95,4 +98,4 @@ Open http://localhost:3000/screen. Phones on the **same Wi-Fi** can join at `htt
 ```
 npm test
 ```
-Checks the name matching (54 cases) and simulates 300 players playing a full game.
+Checks the name matching (77 cases), simulates 300 players playing a full game, and checks restart safety.
