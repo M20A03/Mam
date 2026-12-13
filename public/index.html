@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d2b20">
+<title>Christmas Faculty Grid Challenge</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  .phone { max-width: 480px; margin: 0 auto; padding: 16px 14px 0; }
+  header.top { display: flex; align-items: center; justify-content: space-between; margin: 4px 2px 16px; }
+  header.top .brand-title { font-size: 18px; }
+  .pad { padding: 22px 18px; }
+  h1.hero { font-family: var(--display); font-size: 30px; line-height: 1.08; margin: 6px 0 10px; color: var(--pine); }
+  h1.hero em { color: var(--berry); font-style: italic; }
+  .lead { color: var(--muted); margin: 0 0 16px; line-height: 1.5; }
+  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 20px; }
+  .rule { background: var(--parchment); border: 1px solid var(--line); border-radius: 12px; padding: 10px 8px; text-align: center; }
+  .rule b { display: block; font-family: var(--display); font-size: 20px; color: var(--berry); }
+  .rule span { font-size: 12px; color: var(--muted); }
+  .field { margin-bottom: 14px; }
+
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .stat { text-align: center; }
+  .stat small { display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .stat b { font-family: var(--display); font-size: 24px; color: var(--pine); }
+  .timer { position: relative; width: 64px; height: 64px; flex: none; }
+  .timer svg { transform: rotate(-90deg); }
+  .timer .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 22px; color: var(--pine); }
+  .timer.warn .num { color: var(--berry); }
+  .flipinfo { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 10px; font-size: 14px; color: var(--muted); }
+  .flipinfo b { color: var(--pine); }
+  .dots { display: inline-flex; gap: 6px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--gold); }
+  .dot.used { background: var(--berry); border-color: var(--berry); }
+  .answer-row { display: flex; gap: 8px; }
+  .answer-row .input { flex: 1; min-width: 0; }
+  .hint { font-size: 12.5px; color: var(--muted); margin: 8px 2px 0; }
+
+  .result-photo { width: 100%; aspect-ratio: 1; border-radius: 14px; object-fit: cover; display: block; border: 3px solid var(--gold); background: #eee; }
+  .verdict { font-family: var(--display); font-size: 28px; margin: 14px 0 4px; }
+  .verdict.ok { color: var(--ok); }
+  .verdict.bad { color: var(--bad); }
+  .reveal-name { font-size: 20px; font-weight: 700; color: var(--pine); margin: 0 0 4px; }
+  .your { color: var(--muted); margin: 0 0 14px; font-size: 14px; }
+  .pts { font-family: var(--display); font-size: 44px; color: var(--berry); line-height: 1; }
+  .center { text-align: center; }
+  .big-num { font-family: var(--display); font-size: 64px; color: var(--berry); line-height: 1; margin: 6px 0; }
+  .wait-tree { font-size: 54px; margin: 6px 0 4px; }
+  .pulse { animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .45; } }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--pine); color: var(--cream); padding: 12px 18px; border-radius: 12px; border: 1px solid var(--gold); font-weight: 600; z-index: 10; box-shadow: 0 10px 30px rgba(0,0,0,.35); max-width: 90vw; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="snow" data-density="45"></canvas>
+<div class="wrap phone">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark">✦</div>
+      <div>
+        <div class="brand-title">Faculty Grid Challenge</div>
+        <div class="brand-sub">Christmas · CHRIST Yeshwanthpur</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- JOIN -->
+  <section id="v-join" class="card festive pad hidden">
+    <h1 class="hero">Flip a tile. <em>Name the faculty.</em></h1>
+    <p class="lead">Faces are hidden under <span id="r-tiles">25</span> tiles. Flip up to 3, then type who it is.</p>
+    <div class="rules">
+      <div class="rule"><b id="r-photos">15</b><span>photos</span></div>
+      <div class="rule"><b id="r-secs">60s</b><span>each</span></div>
+      <div class="rule"><b>3</b><span>flips max</span></div>
+    </div>
+    <div class="field">
+      <label class="label" for="name">Your name</label>
+      <input class="input" id="name" maxlength="40" autocomplete="name" placeholder="e.g. Anitha R">
+    </div>
+    <div class="field">
+      <label class="label" for="school">Your school</label>
+      <input class="input" id="school" maxlength="50" placeholder="e.g. School of Sciences / SoS">
+    </div>
+    <button class="btn btn-primary btn-block" id="joinBtn">Join the game</button>
+    <p class="error" id="joinErr"></p>
+    <p class="hint">1st flip free · 2nd flip −10 · 3rd flip −10 · correct answer up to 100 points</p>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="v-lobby" class="card festive pad center hidden">
+    <div class="wait-tree">🎄</div>
+    <h1 class="hero" style="font-size:26px">You're in, <em id="lobbyName"></em>!</h1>
+    <p class="lead pulse">Waiting for the host to start the game…<br>Keep an eye on the big screen.</p>
+    <div class="rules" style="margin-top:8px">
+      <div class="rule"><b>100</b><span>1 flip</span></div>
+      <div class="rule"><b>90</b><span>2 flips</span></div>
+      <div class="rule"><b>80</b><span>3 flips</span></div>
+    </div>
+    <p class="hint">Type the name without Dr / Sir / Madam. First name is enough. Spelling slips are okay.</p>
+  </section>
+
+  <!-- READY / NEXT -->
+  <section id="v-ready" class="card festive pad center hidden">
+    <div class="wait-tree">🎁</div>
+    <h1 class="hero" style="font-size:26px" id="readyTitle">Ready?</h1>
+    <p class="lead" id="readySub">The 60-second clock starts when you tap.</p>
+    <button class="btn btn-primary btn-block" id="startBtn">Show photo</button>
+  </section>
+
+  <!-- ROUND -->
+  <section id="v-round" class="card festive pad hidden">
+    <div class="bar">
+      <div class="stat"><small>Photo</small><b id="photoNo">1/15</b></div>
+      <div class="timer" id="timer">
+        <svg width="64" height="64"><circle cx="32" cy="32" r="28" fill="none" stroke="#efe5cc" stroke-width="6"/><circle id="ring" cx="32" cy="32" r="28" fill="none" stroke="#b3232f" stroke-width="6" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="0"/></svg>
+        <div class="num" id="secs">60</div>
+      </div>
+      <div class="stat"><small>Score</small><b id="total">0</b></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="flipinfo">
+      <span>Flips <span class="dots" id="dots"></span></span>
+      <span id="flipCost">First flip is <b>free</b></span>
+      <span>Worth <b id="worth">100</b></span>
+    </div>
+    <div class="answer-row">
+      <input class="input" id="answer" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Flip a tile first…" disabled>
+      <button class="btn btn-primary" id="answerBtn" disabled>Lock</button>
+    </div>
+    <p class="error" id="roundErr"></p>
+  </section>
+
+  <!-- RESULT -->
+  <section id="v-result" class="card festive pad center hidden">
+    <img class="result-photo" id="resPhoto" alt="">
+    <div class="verdict" id="verdict"></div>
+    <p class="reveal-name" id="revealName"></p>
+    <p class="your" id="yourAnswer"></p>
+    <div class="pts" id="resPts">+0</div>
+    <p class="your" style="margin-top:6px">Total <b id="resTotal">0</b> · Rank <b id="resRank">–</b></p>
+    <button class="btn btn-primary btn-block" id="nextBtn">Next photo</button>
+  </section>
+
+  <!-- FINISHED / ENDED -->
+  <section id="v-done" class="card festive pad center hidden">
+    <div class="wait-tree">⭐</div>
+    <h1 class="hero" style="font-size:26px" id="doneTitle">All done!</h1>
+    <p class="lead" id="doneSub">Your final score</p>
+    <div class="big-num" id="doneTotal">0</div>
+    <p class="your"><b id="doneCorrect">0</b> <span id="doneFaces">faces</span> named · Rank <b id="doneRank">–</b> of <b id="donePlayers">–</b></p>
+    <p class="lead pulse" id="doneWait">Watch the big screen for the live leaderboard!</p>
+  </section>
+
+  <div class="credit" id="credit">Designed by Dr. Smruti Dilip Dabhole</div>
+</div>
+<div class="toast hidden" id="toast"></div>
+<script src="/snow.js"></script>
+<script src="/player.js"></script>
+</body>
+</html>

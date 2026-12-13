@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Host · Faculty Grid Challenge</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  .page { max-width: 1100px; margin: 0 auto; padding: 20px 16px 0; }
+  header.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .pad { padding: 22px; margin-bottom: 18px; }
+  h2 { font-family: var(--display); color: var(--pine); margin: 4px 0 14px; font-size: 22px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .phase { font-family: var(--display); font-size: 26px; color: var(--berry); text-transform: capitalize; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+  .stat { background: var(--parchment); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-family: var(--display); font-size: 28px; color: var(--pine); }
+  .stat span { font-size: 12px; color: var(--muted); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .link { font-weight: 700; color: var(--berry); word-break: break-all; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 6px; }
+  td { padding: 8px 6px; border-top: 1px solid var(--line); }
+  .mini { padding: 6px 12px; font-size: 13px; box-shadow: none; }
+  .scroll { max-height: 460px; overflow: auto; }
+  .note { color: var(--muted); font-size: 13px; line-height: 1.5; }
+  @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<canvas id="snow" data-density="30"></canvas>
+<div class="wrap page">
+  <header class="top">
+    <div class="brand"><div class="brand-mark">✦</div><div><div class="brand-title" style="font-size:20px">Host Control</div><div class="brand-sub">Faculty Grid Challenge</div></div></div>
+  </header>
+
+  <section class="card festive pad" id="login" style="max-width:420px">
+    <h2>Enter host PIN</h2>
+    <input class="input" id="pin" type="password" inputmode="numeric" placeholder="PIN">
+    <div style="height:12px"></div>
+    <button class="btn btn-primary btn-block" id="loginBtn">Open controls</button>
+    <p class="error" id="loginErr"></p>
+  </section>
+
+  <div id="dash" class="hidden">
+    <section class="card festive pad">
+      <div class="row" style="justify-content:space-between">
+        <div><span class="label">Game status</span><div class="phase" id="phase">lobby</div></div>
+        <div class="row">
+          <button class="btn btn-primary" id="startBtn">▶ Start game</button>
+          <button class="btn btn-gold" id="endBtn">■ End game &amp; show results</button>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sJoined">0</b><span>Joined</span></div>
+        <div class="stat"><b id="sPlaying">0</b><span>Playing</span></div>
+        <div class="stat"><b id="sFinished">0</b><span>Finished</span></div>
+        <div class="stat"><b id="sPhotos">0</b><span>Photos loaded</span></div>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <div><span class="label">Join link for faculty</span><span class="link" id="joinUrl"></span></div>
+        <div class="row">
+          <a class="btn btn-ghost mini" href="/screen" target="_blank">Open big screen ↗</a>
+          <a class="btn btn-ghost mini" href="/api/host/results.csv">Download results (CSV)</a>
+        </div>
+      </div>
+      <p class="note" style="margin-top:14px">Flow: open the big screen on the projector laptop → faculty scan the QR and join → press <b>Start game</b> → about 15 minutes later press <b>End game</b> to show the podium. Players who finish early simply wait; their rank updates live.</p>
+    </section>
+
+    <section class="card festive pad">
+      <h2>Players</h2>
+      <div class="scroll"><table><thead><tr><th>#</th><th>Name</th><th>School</th><th>Played</th><th>Correct</th><th>Score</th><th></th></tr></thead><tbody id="players"></tbody></table></div>
+    </section>
+
+    <section class="card festive pad">
+      <h2>Faculty in this game</h2>
+      <p class="note">Answers are accepted in any case, with or without Dr / Fr / Sir / Madam, first name alone, any word order, and with small spelling slips. Extra nicknames are listed below (edit <code>game-data/faculty.json</code> to change them).</p>
+      <table><thead><tr><th>Name shown</th><th>Extra accepted names</th></tr></thead><tbody id="faculty"></tbody></table>
+    </section>
+
+    <section class="card pad">
+      <h2>Reset for a fresh game</h2>
+      <p class="note">Deletes all players and scores. Type RESET and press the button.</p>
+      <div class="row"><input class="input" id="resetTxt" style="max-width:200px" placeholder="RESET"><button class="btn btn-ghost" id="resetBtn">Reset game</button></div>
+    </section>
+  </div>
+  <div class="credit">Designed by Dr. Smruti Dilip Dabhole</div>
+</div>
+<script src="/snow.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  async function post(path, body) {
+    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Failed');
+    return d;
+  }
+  let facultyDrawn = false;
+  async function load() {
+    const r = await fetch('/api/host/state');
+    if (r.status === 401) { $('login').classList.remove('hidden'); $('dash').classList.add('hidden'); return; }
+    const d = await r.json();
+    $('login').classList.add('hidden'); $('dash').classList.remove('hidden');
+    $('phase').textContent = d.phase === 'live' ? 'Live' : d.phase === 'ended' ? 'Ended' : 'Lobby (waiting)';
+    $('startBtn').disabled = d.phase !== 'lobby';
+    $('endBtn').disabled = d.phase !== 'live';
+    $('joinUrl').textContent = d.joinUrl;
+    $('sJoined').textContent = d.players.length;
+    $('sPlaying').textContent = d.players.filter((p) => p.done > 0 && !p.finished).length;
+    $('sFinished').textContent = d.players.filter((p) => p.finished).length;
+    $('sPhotos').textContent = `${d.photos} (${d.photosPerPlayer} each)`;
+    $('players').innerHTML = d.players.map((p) => `<tr><td>${p.rank}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.school)}</td><td>${p.done}/${p.of}</td><td>${p.correct}</td><td><b>${p.total}</b></td><td><button class="btn btn-ghost mini" data-id="${p.id}">Remove</button></td></tr>`).join('') || '<tr><td colspan="7" class="note">No players yet.</td></tr>';
+    if (!facultyDrawn) {
+      $('faculty').innerHTML = d.faculty.map((f) => `<tr><td><b>${esc(f.name)}</b></td><td class="note">${esc(f.extra.join(', ') || '—')}</td></tr>`).join('');
+      facultyDrawn = true;
+    }
+  }
+  $('players').addEventListener('click', async (e) => {
+    const id = e.target.dataset.id; if (!id) return;
+    e.target.disabled = true; await post('/api/host/remove', { id }); load();
+  });
+  $('loginBtn').onclick = async () => {
+    try { await post('/api/host/login', { pin: $('pin').value }); $('loginErr').textContent = ''; load(); }
+    catch (e) { $('loginErr').textContent = e.message; }
+  };
+  $('pin').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
+  $('startBtn').onclick = async () => { await post('/api/host/start'); load(); };
+  $('endBtn').onclick = async () => { await post('/api/host/end'); load(); };
+  $('resetBtn').onclick = async () => {
+    try { await post('/api/host/reset', { confirm: $('resetTxt').value.trim() }); $('resetTxt').value = ''; load(); }
+    catch (e) { $('resetTxt').value = ''; $('resetTxt').placeholder = e.message; }
+  };
+  load(); setInterval(load, 3000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "_help": "One entry per photo in game-data/photos. 'photo' is the file name, 'name' is shown at the reveal, 'alsoAccept' lists nicknames or other spellings. Photos not listed here still work: the file name is used as the name.",
+  "faculty": [
+    { "photo": "Ancy.jpg",               "name": "Ancy",                "alsoAccept": ["Ancey", "Anci"] },
+    { "photo": "Dayana.jpg",             "name": "Dayana",              "alsoAccept": ["Diana", "Dayanna", "Dhayana"] },
+    { "photo": "Dr Fr Benny Thomas.jpg", "name": "Dr Fr Benny Thomas",  "alsoAccept": ["Beni", "Benni"] },
+    { "photo": "Dr Fr Biju K C.jpg",     "name": "Dr Fr Biju K C",      "alsoAccept": ["Biju KC"] },
+    { "photo": "Dr Joby Thomas.jpg",     "name": "Dr Joby Thomas",      "alsoAccept": ["Joby", "Jobi"] },
+    { "photo": "Dr Nirmala M N.jpg",     "name": "Dr Nirmala M N",      "alsoAccept": [] },
+    { "photo": "Dr Raghunandan G.jpg",   "name": "Dr Raghunandan G",    "alsoAccept": ["Raghu", "Ragunandan", "Raghu Nandan"] },
+    { "photo": "Dr Rajashekar D.jpg",    "name": "Dr Rajashekar D",     "alsoAccept": ["Rajashekhar", "Rajasekhar", "Rajshekar", "Rajshekhar", "Raja Shekar", "Raja Shekhar", "Rajasekar"] },
+    { "photo": "Dr Shinto Thomas.jpg",   "name": "Dr Shinto Thomas",    "alsoAccept": ["Shinto", "Shintu"] },
+    { "photo": "Dr Subramani R.jpg",     "name": "Dr Subramani R",      "alsoAccept": ["Subramanian", "Subramanyam", "Subramaniam"] },
+    { "photo": "Dr Sushin M.jpg",        "name": "Dr Sushin M",         "alsoAccept": ["Susin", "Sushin"] },
+    { "photo": "Dr Teena Jose.jpg",      "name": "Dr Teena Jose",       "alsoAccept": ["Tina Jose", "Tina", "Teena"] },
+    { "photo": "Dr Vinay M.jpg",         "name": "Dr Vinay M",          "alsoAccept": ["Vinai"] },
+    { "photo": "Dr Vineeth M.jpg",       "name": "Dr Vineeth M",        "alsoAccept": ["Vineet", "Vinith", "Vinit", "Vineth"] },
+    { "photo": "Liji.jpg",               "name": "Liji",                "alsoAccept": ["Lijy", "Liji Miss"] },
+    { "photo": "Reena.jpg",              "name": "Reena",               "alsoAccept": ["Rina", "Reina"] },
+    { "photo": "Dr Chippy Mohan.jpg",    "name": "Dr Chippy Mohan",     "alsoAccept": ["Chippy", "Chipy", "Chippi", "Chippy Mohan"] },
+    { "photo": "Dr Rashmi B H.jpg",      "name": "Dr Rashmi B H",       "alsoAccept": ["Rashmi BH", "Reshmi", "Rashmee", "Rashmi"] },
+    { "photo": "Dr Shrinivas.jpg",       "name": "Dr Shrinivas",        "alsoAccept": ["Srinivas", "Shreenivas", "Srinivasa", "Shrinivasa", "Shrinivas"] },
+    { "photo": "Joseph.jpg",             "name": "Joseph",              "alsoAccept": ["Joe", "Josef"] },
+    { "photo": "Sminu.jpg",              "name": "Sminu",               "alsoAccept": ["Sminoo", "Smenu"] }
+  ]
+}

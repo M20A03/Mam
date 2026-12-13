@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big Screen · Faculty Grid Challenge</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  body { font-size: clamp(14px, 1.15vw, 22px); }
+  .stage { position: relative; z-index: 1; height: 100vh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); padding: 2.2vh 2.4vw 0; gap: 2vh; }
+  .stage > div { min-width: 0; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .top .brand-mark { width: 3.4em; height: 3.4em; font-size: 1.1em; }
+  .top .brand-title { font-size: 2.1em; }
+  .top .brand-sub { font-size: .75em; }
+  .status { display: flex; gap: .8em; align-items: center; }
+  .pill { background: rgba(255,250,240,.1); border: 1px solid rgba(241,207,122,.45); color: var(--cream); border-radius: 999px; padding: .5em 1.1em; font-weight: 700; display: flex; gap: .5em; align-items: baseline; }
+  .pill b { font-family: var(--display); font-size: 1.5em; color: var(--gold-2); }
+  .live-dot { width: .7em; height: .7em; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 0 rgba(61,220,132,.7); animation: ping 1.6s infinite; align-self: center; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 .7em rgba(61,220,132,0); } 100% { box-shadow: 0 0 0 0 rgba(61,220,132,0); } }
+
+  .main { display: grid; gap: 1.6vw; min-height: 0; }
+  .main > * { min-width: 0; }
+  .main.lobby { grid-template-columns: 1fr 1.25fr; }
+  .main.live { grid-template-columns: .9fr 2fr; }
+  .main.ended { grid-template-columns: 1.3fr 1fr; }
+  .panel { padding: 1.6em 1.6em 1.2em; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .panel h2 { font-family: var(--display); color: var(--pine); font-size: 1.7em; margin: .2em 0 .6em; display: flex; justify-content: space-between; align-items: baseline; }
+  .panel h2 small { font-family: var(--body); font-size: .45em; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+  .qr-box { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
+  .qr-box img { width: min(100%, 46vh); aspect-ratio: 1; border-radius: 16px; border: 6px solid var(--gold); background: var(--cream); }
+  .scan { font-family: var(--display); font-size: 2.2em; color: var(--pine); margin: .5em 0 .1em; }
+  .url { font-weight: 700; color: var(--berry); font-size: 1.15em; word-break: break-all; }
+  .qr-small img { width: min(100%, 24vh); border-width: 4px; }
+  .qr-small .scan { font-size: 1.3em; }
+  .qr-small .url { font-size: .9em; }
+
+  .hero { font-family: var(--display); color: var(--cream); font-size: 3.6em; line-height: 1.02; margin: .2em 0 .3em; }
+  .hero em { color: var(--gold-2); }
+  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; margin: 1.2em 0; }
+  .rule { background: rgba(255,250,240,.08); border: 1px solid rgba(241,207,122,.35); border-radius: 16px; padding: 1em; color: var(--cream); }
+  .rule b { display: block; font-family: var(--display); font-size: 2.2em; color: var(--gold-2); }
+  .joined-big { color: var(--cream); font-size: 1.2em; margin-top: .4em; }
+  .joined-big b { font-family: var(--display); font-size: 3.2em; color: var(--gold-2); margin-right: .2em; vertical-align: -0.1em; }
+  .names { display: flex; flex-wrap: wrap; gap: .5em; margin-top: .9em; max-height: 22vh; overflow: hidden; }
+  .names span { background: rgba(255,250,240,.1); color: var(--cream); padding: .35em .9em; border-radius: 999px; font-size: .95em; animation: pop .4s ease; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: .7em; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 0 .6em .6em; }
+  td { padding: .38em .6em; border-top: 1px solid var(--line); font-size: 1em; }
+  td.r { width: 2.6em; font-family: var(--display); font-weight: 700; color: var(--pine); font-size: 1.25em; }
+  td.n { font-weight: 700; color: var(--ink); }
+  td.n small { display: block; font-weight: 500; color: var(--muted); font-size: .72em; }
+  td.s { font-family: var(--display); font-weight: 700; color: var(--berry); font-size: 1.45em; text-align: right; }
+  td.p { color: var(--muted); font-size: .85em; text-align: right; white-space: nowrap; }
+  tr.top1 td.r { color: var(--gold); } tr.top1 td.r::before { content: "★ "; }
+  tr.flash td { animation: flash 1.2s ease; }
+  @keyframes flash { from { background: #fff1c9; } }
+  .empty { color: var(--muted); padding: 1.4em .6em; font-size: 1.05em; }
+
+  .feed { margin-top: auto; border-top: 1px dashed var(--line); padding-top: .8em; }
+  .feed div { font-size: .92em; color: var(--pine-2); padding: .3em 0; }
+  .feed div::before { content: "✦ "; color: var(--gold); }
+  .counters { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; margin: 1em 0; width: 100%; }
+  .counter { background: var(--parchment); border: 1px solid var(--line); border-radius: 12px; padding: .6em .3em; text-align: center; }
+  .counter b { display: block; font-family: var(--display); font-size: 1.8em; color: var(--pine); }
+  .counter span { font-size: .72em; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+
+  .bar-row { margin: .4em 0 .7em; }
+  .main.ended td { padding: .22em .6em; font-size: .92em; }
+  .main.ended td.n small { display: inline; margin-left: .5em; }
+  .bar-row .lbl { display: flex; justify-content: space-between; font-weight: 700; font-size: .98em; }
+  .bar-row .lbl span:last-child { font-family: var(--display); color: var(--berry); }
+  .bar-row .meta { font-size: .75em; color: var(--muted); margin-bottom: .3em; }
+  .bar-track { height: .7em; border-radius: 999px; background: var(--parchment); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--holly), var(--gold)); transition: width .8s ease; }
+
+  .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 1em; margin: .5em 0 1em; }
+  .step { text-align: center; }
+  .step .who { font-weight: 700; font-size: 1.15em; color: var(--ink); }
+  .step .sch { color: var(--muted); font-size: .8em; margin-bottom: .4em; }
+  .step .blk { border-radius: 14px 14px 0 0; color: var(--cream); font-family: var(--display); display: flex; flex-direction: column; justify-content: center; }
+  .step .blk b { font-size: 2.4em; }
+  .step .blk span { font-size: 1.1em; opacity: .9; }
+  .step.p1 .blk { background: linear-gradient(var(--gold), #b98a26); height: 26vh; color: var(--pine); }
+  .step.p2 .blk { background: linear-gradient(#9aa7a0, #6f7c75); height: 19vh; }
+  .step.p3 .blk { background: linear-gradient(#c27a4a, #96562f); height: 15vh; }
+  .winner-school { background: var(--pine); color: var(--cream); border-radius: 14px; padding: .8em 1.2em; display: flex; justify-content: space-between; align-items: center; }
+  .winner-school b { font-family: var(--display); color: var(--gold-2); font-size: 1.4em; }
+
+  .gallery-wrap { overflow: hidden; padding: 1.2vh 0 0; }
+  .gallery { display: flex; gap: 1.2vw; width: max-content; animation: scroll 60s linear infinite; }
+  .gallery figure { margin: 0; width: 13vh; text-align: center; color: var(--cream); font-size: .8em; }
+  .gallery img { width: 13vh; height: 13vh; border-radius: 12px; object-fit: cover; border: 3px solid var(--gold); display: block; margin-bottom: .3em; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+  .foot { display: flex; justify-content: space-between; color: rgba(255,250,240,.55); font-size: .8em; padding: .8em 0 1.2em; }
+</style>
+</head>
+<body>
+<canvas id="snow" data-density="110"></canvas>
+<div class="stage">
+  <div class="top">
+    <div class="brand">
+      <div class="brand-mark">✦</div>
+      <div>
+        <div class="brand-title" id="title">Christmas Faculty Grid Challenge</div>
+        <div class="brand-sub" id="subtitle"></div>
+      </div>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+  <div class="main" id="main"></div>
+  <div>
+    <div class="gallery-wrap hidden" id="galleryWrap"><div class="gallery" id="gallery"></div></div>
+    <div class="foot"><span id="credit"></span><span id="joinFoot"></span></div>
+  </div>
+</div>
+<script src="/snow.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let lastPhase = null, prevScores = new Map(), galleryKey = '';
+
+  function fmtClock(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+
+  function leaderboardHTML(rows) {
+    if (!rows.length) return '<div class="empty">Scores appear here as soon as the first answers come in.</div>';
+    return `<table><thead><tr><th>#</th><th>Faculty</th><th style="text-align:right">Played</th><th style="text-align:right">Score</th></tr></thead><tbody>${
+      rows.map((r) => {
+        const changed = prevScores.has(r.name + r.school) && prevScores.get(r.name + r.school) !== r.total;
+        return `<tr class="${r.rank === 1 ? 'top1' : ''} ${changed ? 'flash' : ''}"><td class="r">${r.rank}</td><td class="n">${esc(r.name)}<small>${esc(r.school)}</small></td><td class="p">${r.correct} ✓ · ${r.done}/${r.of}</td><td class="s">${r.total}</td></tr>`;
+      }).join('')}</tbody></table>`;
+  }
+  function qrHTML(d, small) {
+    return `<div class="qr-box ${small ? 'qr-small' : ''}"><img src="${d.qr}" alt="QR code to join"><div class="scan">Scan to join</div><div class="url">${esc(d.joinUrl.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</div></div>`;
+  }
+
+  function render(d) {
+    $('title').textContent = d.title; $('subtitle').textContent = d.subtitle; $('credit').textContent = d.credit;
+    $('joinFoot').textContent = d.phase !== 'ended' ? 'Join: ' + d.joinUrl.replace(/^https?:\/\//, '').replace(/\/$/, '') : 'Merry Christmas & a Happy New Year!';
+    const main = $('main');
+    main.className = 'main ' + d.phase;
+
+    let status = `<div class="pill"><b>${d.counts.joined}</b> joined</div>`;
+    if (d.phase === 'live') status = `<div class="pill"><span class="live-dot"></span> LIVE <b>${fmtClock(d.serverNow - d.startedAt)}</b></div>` + status;
+    if (d.phase === 'ended') status = `<div class="pill">FINAL RESULTS</div>` + status;
+    $('status').innerHTML = status;
+
+    if (d.phase === 'lobby') {
+      main.innerHTML = `
+        <div class="card festive panel">${qrHTML(d)}</div>
+        <div class="panel" style="padding-left:0">
+          <div class="hero">Flip a tile.<br><em>Name the faculty.</em></div>
+          <div style="color:var(--cream);font-size:1.15em;opacity:.9">Grab your phone, scan the code, enter your name and school.</div>
+          <div class="rules">
+            <div class="rule"><b>${d.rules.photos}</b>photos · ${d.rules.seconds} s each</div>
+            <div class="rule"><b>${d.rules.maxFlips}</b>flips on a ${d.rules.grid}×${d.rules.grid} grid · 1st free</div>
+            <div class="rule"><b>${d.rules.base}</b>points · −${d.rules.cost} per extra flip</div>
+          </div>
+          <div class="joined-big"><b>${d.counts.joined}</b>faculty have joined</div>
+          <div class="names">${d.recentJoins.map((n) => `<span>${esc(n)}</span>`).join('')}</div>
+        </div>`;
+    } else if (d.phase === 'live') {
+      main.innerHTML = `
+        <div class="card festive panel" style="align-items:center">
+          ${qrHTML(d, true)}
+          <div class="counters">
+            <div class="counter"><b>${d.counts.joined}</b><span>Joined</span></div>
+            <div class="counter"><b>${d.counts.playing}</b><span>Playing</span></div>
+            <div class="counter"><b>${d.counts.finished}</b><span>Finished</span></div>
+          </div>
+          <div class="feed" style="width:100%">${d.feed.slice(0, 4).map((f) => `<div>${esc(f)}</div>`).join('')}</div>
+        </div>
+        <div class="card festive panel"><h2>Leaderboard <small>Top 10 · live</small></h2>${leaderboardHTML(d.leaderboard)}</div>`;
+    } else {
+      const [a, b, c] = d.leaderboard;
+      const step = (p, cls, place) => p ? `<div class="step ${cls}"><div class="who">${esc(p.name)}</div><div class="sch">${esc(p.school)}</div><div class="blk"><b>${place}</b><span>${p.total} pts</span></div></div>` : '<div></div>';
+      main.innerHTML = `
+        <div class="card festive panel">
+          <h2>Champions <small>Christmas ${new Date().getFullYear()}</small></h2>
+          <div class="podium">${step(b, 'p2', '2nd')}${step(a, 'p1', '1st')}${step(c, 'p3', '3rd')}</div>
+        </div>
+        <div class="card festive panel"><h2>Final Top 10</h2>${leaderboardHTML(d.leaderboard)}</div>`;
+      const key = d.gallery.map((g) => g.id).join();
+      if (key && key !== galleryKey) {
+        galleryKey = key;
+        const items = d.gallery.map((g) => `<figure><img src="/api/gallery/${g.id}" alt=""><figcaption>${esc(g.name)}</figcaption></figure>`).join('');
+        $('gallery').innerHTML = items + items; // doubled for a seamless loop
+      }
+    }
+    $('galleryWrap').classList.toggle('hidden', d.phase !== 'ended');
+    prevScores = new Map(d.leaderboard.map((r) => [r.name + r.school, r.total]));
+    lastPhase = d.phase;
+  }
+
+  async function poll() {
+    try { render(await fetch('/api/screen').then((r) => r.json())); } catch { /* retry */ }
+    setTimeout(poll, 2000);
+  }
+  poll();
+})();
+</script>
+</body>
+</html>

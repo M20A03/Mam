@@ -1,0 +1,17 @@
+{
+  "name": "christmas-faculty-grid-challenge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Christmas faculty photo guessing game for CHRIST Yeshwanthpur campus",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/matcher.test.js && node tests/load.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "4.21.2",
+    "jimp": "1.6.0",
+    "qrcode": "1.5.4"
+  }
+}

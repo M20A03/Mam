@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: faculty-grid-challenge
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST_PIN
+        sync: false
+      - key: NODE_VERSION
+        value: "22"
